@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Car CRUD Test</title>
+    <style>
+        body { font-family: Arial; margin: 40px; }
+        input, button { margin: 5px; }
+        table { border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; }
+    </style>
+</head>
+<body>
+
+<h2>🚗 Car CRUD Test</h2>
+
+<!-- CREATE -->
+<h3>Create Car</h3>
+<input id="brand" placeholder="Brand">
+<input id="model" placeholder="Model">
+<input id="year" placeholder="Year" type="number">
+<button onclick="createCar()">Add Car</button>
+
+<!-- READ -->
+<h3>Cars</h3>
+<button onclick="loadCars()">Refresh</button>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Brand</th>
+            <th>Model</th>
+            <th>Year</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="cars"></tbody>
+</table>
+
+<script>
+const API_URL = "http://127.0.0.1:5000/cars";
+
+// --------------------
+// READ
+// --------------------
+async function loadCars() {
+    const res = await fetch(API_URL);
+    const cars = await res.json();
+
+    const tbody = document.getElementById("cars");
+    tbody.innerHTML = "";
+
+    cars.forEach(car => {
+        tbody.innerHTML += `
+            <tr>
+                <td>${car.id}</td>
+                <td>
+                    <input value="${car.brand}" 
+                           onchange="updateCar(${car.id}, 'brand', this.value)">
+                </td>
+                <td>
+                    <input value="${car.model}" 
+                           onchange="updateCar(${car.id}, 'model', this.value)">
+                </td>
+                <td>
+                    <input type="number" value="${car.year}" 
+                           onchange="updateCar(${car.id}, 'year', this.value)">
+                </td>
+                <td>
+                    <button onclick="deleteCar(${car.id})">Delete</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+// --------------------
+// CREATE
+// --------------------
+async function createCar() {
+    const brand = document.getElementById("brand").value;
+    const model = document.getElementById("model").value;
+    const year = document.getElementById("year").value;
+
+    await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brand, model, year })
+    });
+
+    loadCars();
+}
+
+// --------------------
+// UPDATE
+// --------------------
+async function updateCar(id, field, value) {
+    await fetch(`${API_URL}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [field]: value })
+    });
+}
+
+// --------------------
+// DELETE
+// --------------------
+async function deleteCar(id) {
+    if (!confirm("Delete this car?")) return;
+
+    await fetch(`${API_URL}/${id}`, {
+        method: "DELETE"
+    });
+
+    loadCars();
+}
+
+// Auto load
+loadCars();
+</script>
+
+</body>
+</html>
